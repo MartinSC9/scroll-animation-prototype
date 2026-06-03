@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacBook Scroll Animation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Hero */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 0%, #888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: #666;
+      font-weight: 300;
+      margin-top: 0.5rem;
+    }
+
+    .hero .scroll-hint {
+      position: absolute;
+      bottom: 3rem;
+      font-size: 0.85rem;
+      color: #444;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* 3D section */
+    .macbook-section {
+      height: 600vh;
+      position: relative;
+    }
+
+    #macbook-canvas {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    /* Overlay texts */
+    .scroll-text {
+      position: absolute;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scroll-text .inner {
+      max-width: 650px;
+      padding: 0 2rem;
+    }
+
+    .scroll-text h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .scroll-text p {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: #888;
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Feature cards */
+    .features {
+      padding: 15vh 5vw;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: linear-gradient(145deg, #111 0%, #0a0a0a 100%);
+      border: 1px solid #222;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #fff 0%, #aaa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: #333;
+      font-size: 0.85rem;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: opacity 0.6s;
+    }
+    .loader.hidden { opacity: 0; pointer-events: none; }
+    .loader p { color: #555; }
+  </style>
+</head>
+<body>
+
+  <div class="loader" id="loader"><p>Cargando 3D...</p></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>MacBook Pro</h1>
+    <p>Potencia. En movimiento.</p>
+    <span class="scroll-hint">Scroll para explorar</span>
+  </section>
+
+  <!-- 3D MacBook Section -->
+  <section class="macbook-section" id="macbookSection">
+    <canvas id="macbook-canvas"></canvas>
+
+    <div class="scroll-text" style="top: 8%;">
+      <div class="inner">
+        <h2 id="t1h">Chip M4 Pro</h2>
+        <p id="t1p">Rendimiento profesional que desafia los limites de lo posible.</p>
+      </div>
+    </div>
+
+    <div class="scroll-text" style="top: 28%;">
+      <div class="inner">
+        <h2 id="t2h">Pantalla Liquid Retina XDR</h2>
+        <p id="t2p">Brillo extremo, contraste de un millon a uno y colores P3.</p>
+      </div>
+    </div>
+
+    <div class="scroll-text" style="top: 48%;">
+      <div class="inner">
+        <h2 id="t3h">Hasta 22 horas de bateria</h2>
+        <p id="t3p">La notebook con mayor duracion de bateria jamas creada por Apple.</p>
+      </div>
+    </div>
+
+    <div class="scroll-text" style="top: 68%;">
+      <div class="inner">
+        <h2 id="t4h">Disenado para profesionales</h2>
+        <p id="t4p">Tres puertos Thunderbolt 4, HDMI, ranura SDXC y MagSafe.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="feature-card">
+      <h3>GPU de 18 nucleos</h3>
+      <p>Renderiza escenas 3D complejas y edita video 8K ProRes sin despeinarte.</p>
+    </div>
+    <div class="feature-card">
+      <h3>36 GB de memoria unificada</h3>
+      <p>Carga modelos de IA masivos y trabaja con datasets enormes sin lag.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Sistema de audio de 6 altavoces</h3>
+      <p>Audio Espacial con Dolby Atmos para una experiencia cinematica.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Prototipo de scroll animation con Three.js &mdash; MacBook 3D</p>
+  </footer>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const loaderEl = document.getElementById("loader");
+    const section = document.getElementById("macbookSection");
+    const canvasEl = document.getElementById("macbook-canvas");
+
+    // ========== THREE.JS SCENE ==========
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2, 6);
+    camera.lookAt(0, 0.5, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(5, 8, 5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x8888ff, 0.4);
+    fillLight.position.set(-5, 3, -3);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    rimLight.position.set(0, 5, -5);
+    scene.add(rimLight);
+
+    // Screen glow
+    const screenLight = new THREE.PointLight(0x4488ff, 0.5, 5);
+    screenLight.position.set(0, 1.8, -0.3);
+    scene.add(screenLight);
+
+    // ========== BUILD MACBOOK ==========
+    const macbookGroup = new THREE.Group();
+    scene.add(macbookGroup);
+
+    // Materials
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: 0x8c8c8c,
+      metalness: 0.9,
+      roughness: 0.15,
+    });
+
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      metalness: 0.5,
+      roughness: 0.3,
+    });
+
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: 0x111122,
+      metalness: 0.1,
+      roughness: 0.1,
+      emissive: 0x1a2a44,
+      emissiveIntensity: 0.5,
+    });
+
+    const logoMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 0.3,
+      roughness: 0.1,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.3,
+    });
+
+    // Bottom body (base with keyboard)
+    const baseWidth = 3.2;
+    const baseDepth = 2.2;
+    const baseHeight = 0.08;
+
+    const baseGeo = new THREE.BoxGeometry(baseWidth, baseHeight, baseDepth);
+    // Round edges with bevel
+    const base = new THREE.Mesh(baseGeo, bodyMat);
+    base.position.y = baseHeight / 2;
+    macbookGroup.add(base);
+
+    // Keyboard area (dark inset)
+    const kbGeo = new THREE.BoxGeometry(2.6, 0.01, 1.6);
+    const keyboard = new THREE.Mesh(kbGeo, darkMat);
+    keyboard.position.set(0, baseHeight + 0.005, -0.1);
+    macbookGroup.add(keyboard);
+
+    // Trackpad
+    const tpGeo = new THREE.BoxGeometry(1.0, 0.005, 0.7);
+    const trackpad = new THREE.Mesh(tpGeo, new THREE.MeshStandardMaterial({
+      color: 0x999999,
+      metalness: 0.8,
+      roughness: 0.1,
+    }));
+    trackpad.position.set(0, baseHeight + 0.008, 0.65);
+    macbookGroup.add(trackpad);
+
+    // Lid pivot group (rotates to open/close)
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, baseHeight, -baseDepth / 2);
+    macbookGroup.add(lidPivot);
+
+    // Lid (screen housing)
+    const lidHeight = 2.2;
+    const lidGeo = new THREE.BoxGeometry(baseWidth, lidHeight, 0.06);
+    const lid = new THREE.Mesh(lidGeo, bodyMat);
+    lid.position.set(0, lidHeight / 2, -0.03);
+    lidPivot.add(lid);
+
+    // Screen (dark inner part)
+    const screenGeo = new THREE.BoxGeometry(baseWidth - 0.2, lidHeight - 0.2, 0.01);
+    const screen = new THREE.Mesh(screenGeo, screenMat);
+    screen.position.set(0, lidHeight / 2, 0.01);
+    lidPivot.add(screen);
+
+    // Apple logo on back of lid
+    const logoGeo = new THREE.CircleGeometry(0.15, 32);
+    const logo = new THREE.Mesh(logoGeo, logoMat);
+    logo.position.set(0, lidHeight / 2, -0.065);
+    logo.rotation.y = Math.PI;
+    lidPivot.add(logo);
+
+    // Start closed
+    lidPivot.rotation.x = Math.PI / 2;
+
+    // Position the whole group
+    macbookGroup.position.y = -0.5;
+    macbookGroup.rotation.y = -0.3;
+
+    // ========== ANIMATION STATE ==========
+    const state = {
+      lidAngle: Math.PI / 2,  // closed = PI/2, open = ~-0.05
+      rotY: -0.3,
+      rotX: 0,
+      camY: 2,
+      camZ: 6,
+      screenEmissive: 0.5,
+    };
+
+    function updateScene() {
+      lidPivot.rotation.x = state.lidAngle;
+      macbookGroup.rotation.y = state.rotY;
+      macbookGroup.rotation.x = state.rotX;
+      camera.position.y = state.camY;
+      camera.position.z = state.camZ;
+      camera.lookAt(0, 0.5, 0);
+      screenMat.emissiveIntensity = state.screenEmissive;
+      screenLight.intensity = state.screenEmissive;
+      renderer.render(scene, camera);
+    }
+
+    // ========== GSAP SCROLL TIMELINE ==========
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.8,
+        onUpdate: () => updateScene(),
+      }
+    });
+
+    // Phase 1 (0-20%): Lid opens, camera moves
+    tl.to(state, {
+      lidAngle: -0.05,
+      rotY: 0,
+      camY: 1.8,
+      camZ: 5,
+      screenEmissive: 2,
+      duration: 20,
+      ease: "power2.inOut",
+    });
+
+    // Phase 2 (20-40%): Rotate to show screen
+    tl.to(state, {
+      rotY: 0.3,
+      rotX: -0.1,
+      camY: 1.5,
+      camZ: 4.5,
+      duration: 20,
+      ease: "power1.inOut",
+    });
+
+    // Phase 3 (40-60%): Orbit to side view
+    tl.to(state, {
+      rotY: -0.8,
+      rotX: 0.05,
+      camY: 1.2,
+      camZ: 5,
+      duration: 20,
+      ease: "power1.inOut",
+    });
+
+    // Phase 4 (60-80%): Top-down view
+    tl.to(state, {
+      rotY: 0,
+      rotX: 0.4,
+      camY: 3.5,
+      camZ: 3.5,
+      duration: 20,
+      ease: "power2.inOut",
+    });
+
+    // Phase 5 (80-100%): Back to front, slowly closing
+    tl.to(state, {
+      rotY: 0.1,
+      rotX: 0,
+      camY: 1.8,
+      camZ: 5,
+      lidAngle: 0.3,
+      screenEmissive: 0.8,
+      duration: 20,
+      ease: "power2.inOut",
+    });
+
+    // ========== TEXT ANIMATIONS ==========
+    function animateTexts(progress) {
+      animateText("t1h", "t1p", progress, 0.02, 0.08, 0.14, 0.18);
+      animateText("t2h", "t2p", progress, 0.22, 0.28, 0.34, 0.38);
+      animateText("t3h", "t3p", progress, 0.42, 0.48, 0.54, 0.58);
+      animateText("t4h", "t4p", progress, 0.62, 0.68, 0.74, 0.78);
+    }
+
+    function animateText(hId, pId, progress, inS, inE, outS, outE) {
+      const h = document.getElementById(hId);
+      const p = document.getElementById(pId);
+      let opacity = 0, y = 40;
+
+      if (progress >= inS && progress <= inE) {
+        const t = (progress - inS) / (inE - inS);
+        opacity = t; y = 40 * (1 - t);
+      } else if (progress > inE && progress < outS) {
+        opacity = 1; y = 0;
+      } else if (progress >= outS && progress <= outE) {
+        const t = (progress - outS) / (outE - outS);
+        opacity = 1 - t; y = -30 * t;
+      }
+
+      h.style.opacity = opacity;
+      h.style.transform = `translateY(${y}px)`;
+      p.style.opacity = opacity * 0.8;
+      p.style.transform = `translateY(${y * 0.5}px)`;
+    }
+
+    // Hook text animation into ScrollTrigger
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => animateTexts(self.progress),
+    });
+
+    // ========== RESIZE ==========
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateScene();
+    });
+
+    // ========== INIT ==========
+    updateScene();
+    loaderEl.classList.add("hidden");
+  </script>
+</body>
+</html>
