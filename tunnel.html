@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMind AI</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --orange: #f97316;
+      --orange-glow: rgba(249, 115, 22, 0.15);
+      --text-dim: rgba(255,255,255,0.45);
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Inter', -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #f97316, #fb923c);
+      z-index: 50;
+      width: 0%;
+      transition: width 0.05s;
+    }
+
+    /* ===== NAV ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 40;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .nav.visible { opacity: 1; transform: translateY(0); }
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--orange); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    /* ===== CANVAS ===== */
+    .scroll-container {
+      height: 2000vh;
+      position: relative;
+    }
+
+    canvas#bg {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: 0;
+    }
+
+    /* ===== CONTENT LAYER ===== */
+    .content-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .section {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .section.left { justify-content: flex-start; padding-left: 8vw; text-align: left; }
+    .section.right { justify-content: flex-end; padding-right: 8vw; text-align: right; }
+    .section.left .inner, .section.right .inner { margin: 0; }
+    .section.left .feat-desc, .section.right .feat-desc { margin: 0; }
+
+    .section .inner {
+      max-width: 800px;
+      pointer-events: auto;
+    }
+
+    .spacer { height: 100vh; }
+
+    /* ===== HERO ===== */
+    .hero-welcome {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 1s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+      background: linear-gradient(135deg, #fff 0%, #f97316 60%, #ea580c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeSlideUp 1s 0.5s forwards;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      color: var(--text-dim);
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeSlideUp 1s 0.7s forwards;
+    }
+
+    .hero-cta-row {
+      margin-top: 2.5rem;
+      opacity: 0;
+      animation: fadeSlideUp 1s 0.9s forwards;
+    }
+
+    /* ===== SCROLL INDICATOR ===== */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0;
+      animation: fadeIn 1s 1.5s forwards;
+    }
+
+    .scroll-indicator p {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .scroll-mouse {
+      width: 24px;
+      height: 38px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .scroll-mouse::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 8px;
+      background: var(--orange);
+      border-radius: 3px;
+      animation: scrollDot 2s infinite;
+    }
+
+    @keyframes scrollDot {
+      0% { opacity: 1; top: 6px; }
+      50% { opacity: 0.3; top: 20px; }
+      100% { opacity: 1; top: 6px; }
+    }
+
+    .scroll-chevrons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .scroll-chevrons svg {
+      width: 16px;
+      height: 16px;
+      stroke: rgba(255,255,255,0.2);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .scroll-chevrons svg:nth-child(1) { animation: chevronPulse 2s 0s infinite; }
+    .scroll-chevrons svg:nth-child(2) { animation: chevronPulse 2s 0.2s infinite; }
+    .scroll-chevrons svg:nth-child(3) { animation: chevronPulse 2s 0.4s infinite; }
+
+    @keyframes chevronPulse {
+      0%, 100% { opacity: 0.15; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ===== FEATURE ===== */
+    .feat-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.2rem;
+    }
+
+    .feat-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+    }
+
+    .feat-desc {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-dim);
+      line-height: 1.8;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ===== GLASS CARD ===== */
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 3rem;
+    }
+
+    /* ===== QUOTE ===== */
+    .quote {
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.6;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+    .quote-author {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      font-style: normal;
+      font-weight: 600;
+      color: var(--orange);
+    }
+    .quote-role {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-style: normal;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 750px;
+      margin: 2.5rem auto 0;
+    }
+
+    .stat-item {
+      padding: 2rem 1rem;
+      border-radius: 16px;
+      background: rgba(249, 115, 22, 0.05);
+      border: 1px solid rgba(249, 115, 22, 0.1);
+    }
+
+    .stat-number {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+      font-weight: 500;
+    }
+
+    /* ===== LOGOS ===== */
+    .logos {
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2.5rem;
+    }
+    .logos span {
+      font-size: 1rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.12);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.5s;
+    }
+
+    /* ===== PILL LIST ===== */
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+    .pill-list span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 0.5rem 1.2rem;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* ===== CTA ===== */
+    .cta-btn {
+      display: inline-block;
+      padding: 1rem 2.8rem;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-btn::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-radius: inherit;
+      z-index: -1;
+      filter: blur(20px);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 40px rgba(249, 115, 22, 0.35);
+    }
+    .cta-btn:hover::after { opacity: 1; }
+
+    .cta-outline {
+      display: inline-block;
+      margin-left: 1rem;
+      padding: 1rem 2.5rem;
+      background: transparent;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .cta-outline:hover {
+      border-color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* ===== ANIMATE ===== */
+    .animate-in {
+      opacity: 0;
+      transform: translateY(60px) scale(0.97);
+      filter: blur(8px);
+    }
+
+    .animate-in.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .animate-in.out {
+      opacity: 0;
+      transform: translateY(-40px) scale(0.97);
+      filter: blur(6px);
+      transition: opacity 0.6s, transform 0.6s, filter 0.6s;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ===== DIVIDER ===== */
+    .glow-divider {
+      height: 1px;
+      max-width: 300px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      opacity: 0.3;
+    }
+
+    /* ===== BOTTOM ===== */
+    .bottom {
+      position: relative;
+      z-index: 3;
+      background: #000;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10vh 2rem 15vh;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      transition: border-color 0.4s, background 0.4s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(249, 115, 22, 0.2);
+      background: rgba(249, 115, 22, 0.03);
+    }
+
+    .feature-card-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-card h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
+
+    .footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: rgba(255,255,255,0.12);
+      font-size: 0.8rem;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* ===== LOADER ===== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: opacity 0.8s;
+    }
+    .loader.hidden { opacity: 0; pointer-events: none; }
+    .loader p { color: #444; font-size: 0.85rem; margin-bottom: 1.2rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .loader-bar { width: 220px; height: 2px; background: #111; border-radius: 2px; overflow: hidden; }
+    .loader-fill { height: 100%; background: linear-gradient(90deg, #f97316, #fb923c); width: 0%; transition: width 0.15s; }
+    .loader-pct { margin-top: 0.75rem; font-size: 2rem; font-weight: 700; color: #1a1a1a; }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .section.left, .section.right { justify-content: center; padding-left: 2rem; padding-right: 2rem; text-align: center; }
+      .section.left .feat-desc, .section.right .feat-desc { margin: 0 auto; }
+      .nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .cta-outline { margin-left: 0; margin-top: 0.75rem; display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Nav -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">Nova<span>Mind</span></div>
+    <div class="nav-links">
+      <a href="#">Producto</a>
+      <a href="#">Precios</a>
+      <a href="#">Docs</a>
+      <a href="#">Contacto</a>
+    </div>
+  </nav>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <p>Cargando</p>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+  </div>
+
+  <!-- Scroll container -->
+  <div class="scroll-container" id="scrollContainer">
+    <canvas id="bg"></canvas>
+
+    <div class="content-layer">
+
+      <!-- 0. HERO -->
+      <div class="section" id="heroSection">
+        <div class="inner" style="pointer-events:auto;">
+          <div class="hero-welcome">Inteligencia Artificial de Nueva Generacion</div>
+          <h1 class="hero-title">NovaMind</h1>
+          <p class="hero-sub">Automatiza lo complejo. Potencia tu negocio con IA que entiende, aprende y actua.</p>
+          <div class="hero-cta-row">
+            <a href="#" class="cta-btn">Empezar gratis</a>
+            <a href="#" class="cta-outline">Ver demo</a>
+          </div>
+        </div>
+
+        <div class="scroll-indicator" id="scrollIndicator">
+          <div class="scroll-mouse"></div>
+          <p>Scroll para explorar</p>
+          <div class="scroll-chevrons">
+            <svg viewBox="0 0 16 16"><polyline points="2,4 8,10 14,4"/></svg>
+            <svg viewBox="0 0 16 16"><polyline points="2,4 8,10 14,4"/></svg>
+            <svg viewBox="0 0 16 16"><polyline points="2,4 8,10 14,4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 1. TRUSTED -->
+      <div class="section">
+        <div class="inner animate-in" data-section="1">
+          <div class="feat-tag">Confianza global</div>
+          <h2 class="feat-title">Empresas que ya<br>usan NovaMind</h2>
+          <div class="logos">
+            <span>Globant</span>
+            <span>MercadoLibre</span>
+            <span>Uala</span>
+            <span>Despegar</span>
+            <span>Auth0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 2. FEATURE LEFT -->
+      <div class="section left">
+        <div class="inner animate-in" data-section="2">
+          <div class="feat-tag">Procesamiento</div>
+          <h2 class="feat-title">Analisis en<br>tiempo real</h2>
+          <p class="feat-desc">Procesamos millones de datos por segundo para darte insights accionables antes de que los necesites.</p>
+          <div class="pill-list" style="justify-content:flex-start;">
+            <span>NLP</span>
+            <span>Computer Vision</span>
+            <span>Prediccion</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 3. FEATURE RIGHT -->
+      <div class="section right">
+        <div class="inner animate-in" data-section="3">
+          <div class="feat-tag">Automatizacion</div>
+          <h2 class="feat-title">Flujos<br>inteligentes</h2>
+          <p class="feat-desc">Crea automatizaciones que se adaptan solas. Nuestra IA aprende de tus procesos y los optimiza continuamente.</p>
+          <div class="pill-list" style="justify-content:flex-end;">
+            <span>Workflows</span>
+            <span>Triggers</span>
+            <span>Auto-scaling</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 4. STATS -->
+      <div class="section">
+        <div class="inner animate-in" data-section="4">
+          <div class="feat-tag">Impacto real</div>
+          <h2 class="feat-title">Numeros que hablan</h2>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-number">10x</div>
+              <div class="stat-label">Mas rapido que metodos tradicionales</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">98%</div>
+              <div class="stat-label">Precision en clasificacion de datos</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">2M+</div>
+              <div class="stat-label">Requests procesados por dia</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 5. DIVIDER + QUOTE -->
+      <div class="section">
+        <div class="inner animate-in" data-section="5">
+          <div class="glow-divider" style="margin-bottom: 3rem;"></div>
+          <p class="quote">"NovaMind redujo nuestro tiempo de procesamiento de 3 horas a 12 minutos. Cambio completamente nuestra operacion."</p>
+          <p class="quote-author">Sofia Martinez</p>
+          <p class="quote-role">CTO, DataFlow</p>
+          <div class="glow-divider" style="margin-top: 3rem;"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 6. FEATURE LEFT -->
+      <div class="section left">
+        <div class="inner animate-in" data-section="6">
+          <div class="feat-tag">Seguridad</div>
+          <h2 class="feat-title">Tus datos,<br>tu control</h2>
+          <p class="feat-desc">Encriptacion end-to-end, infraestructura SOC 2 y modelos que corren en tu propia nube.</p>
+          <div class="pill-list" style="justify-content:flex-start;">
+            <span>SOC 2</span>
+            <span>E2E Encryption</span>
+            <span>On-premise</span>
+            <span>GDPR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 7. FEATURE RIGHT -->
+      <div class="section right">
+        <div class="inner animate-in" data-section="7">
+          <div class="feat-tag">Integraciones</div>
+          <h2 class="feat-title">Se conecta<br>con todo</h2>
+          <p class="feat-desc">APIs abiertas, SDKs para todos los lenguajes y mas de 200 integraciones nativas.</p>
+          <div class="pill-list" style="justify-content:flex-end;">
+            <span>REST API</span>
+            <span>GraphQL</span>
+            <span>Webhooks</span>
+            <span>SDK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 8. FEATURE CENTER -->
+      <div class="section">
+        <div class="inner animate-in" data-section="8">
+          <div class="feat-tag">Modelos a medida</div>
+          <h2 class="feat-title">IA entrenada<br>para tu industria</h2>
+          <p class="feat-desc">Fine-tuning con tus propios datos. Modelos especializados listos para produccion.</p>
+          <div class="pill-list">
+            <span>Fintech</span>
+            <span>Salud</span>
+            <span>Logistica</span>
+            <span>Retail</span>
+            <span>Legal</span>
+            <span>EdTech</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 9. SECOND QUOTE -->
+      <div class="section">
+        <div class="inner animate-in" data-section="9">
+          <div class="glow-divider" style="margin-bottom: 3rem;"></div>
+          <p class="quote">"La API de NovaMind nos permitio lanzar nuestro producto de IA en 2 semanas en vez de 6 meses."</p>
+          <p class="quote-author">Lucas Fernandez</p>
+          <p class="quote-role">Founder, FinAI</p>
+          <div class="glow-divider" style="margin-top: 3rem;"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <!-- 10. CTA FINAL -->
+      <div class="section">
+        <div class="inner animate-in" data-section="10">
+          <div class="feat-tag">Empeza hoy</div>
+          <h2 class="feat-title" style="font-size: clamp(2.5rem, 6vw, 4.5rem);">El futuro<br>es ahora</h2>
+          <p class="feat-desc">Unite a miles de empresas que ya transformaron su operacion con NovaMind.</p>
+          <div style="margin-top: 2.5rem;">
+            <a href="#" class="cta-btn">Empezar gratis</a>
+            <a href="#" class="cta-outline">Agendar demo</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="spacer"></div>
+
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x26A1;</div>
+        <h3>API ultrarapida</h3>
+        <p>Respuestas en menos de 100ms. Latencia minima para experiencias en tiempo real.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x1F9E0;</div>
+        <h3>Modelos custom</h3>
+        <p>Fine-tuning con tus propios datos. Tu IA, entrenada para tu industria.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x1F512;</div>
+        <h3>Privacidad total</h3>
+        <p>Zero data retention. Tus datos nunca se usan para entrenar modelos de terceros.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x1F310;</div>
+        <h3>Multi-idioma</h3>
+        <p>Soporte nativo en 95+ idiomas con comprension contextual real.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x1F4CA;</div>
+        <h3>Dashboard analytics</h3>
+        <p>Metricas de uso, costos y performance en un panel centralizado.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">&#x1F680;</div>
+        <h3>Deploy en 5 min</h3>
+        <p>De zero a produccion en minutos. Sin configuracion compleja.</p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      NovaMind AI &mdash; Prototipo de landing con scroll-driven animation
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('scrollContainer');
+    const loader = document.getElementById('loader');
+    const loaderFill = document.getElementById('loaderFill');
+    const loaderPct = document.getElementById('loaderPct');
+    const progressBar = document.getElementById('progressBar');
+    const nav = document.getElementById('nav');
+    const scrollIndicator = document.getElementById('scrollIndicator');
+
+    const frameCount = 225;
+    const padFrame = (i) => String(i).padStart(3, '0');
+    const frameSrc = (i) => `./frames-webp/ezgif-frame-${padFrame(i + 1)}.webp`;
+
+    const images = [];
+    let loaded = 0;
+    const frameObj = { frame: 0 };
+
+    function preload() {
+      return new Promise((resolve) => {
+        for (let i = 0; i < frameCount; i++) {
+          const img = new Image();
+          img.onload = img.onerror = () => {
+            loaded++;
+            const pct = Math.round((loaded / frameCount) * 100);
+            loaderFill.style.width = pct + '%';
+            loaderPct.textContent = pct + '%';
+            if (loaded === frameCount) resolve();
+          };
+          img.src = frameSrc(i);
+          images[i] = img;
+        }
+      });
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      render(Math.round(frameObj.frame));
+    }
+
+    function render(index) {
+      const img = images[index];
+      if (!img || !img.complete) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const hr = canvas.width / img.width;
+      const vr = canvas.height / img.height;
+      const r = Math.max(hr, vr);
+      const sx = (canvas.width - img.width * r) / 2;
+      const sy = (canvas.height - img.height * r) / 2;
+      ctx.drawImage(img, 0, 0, img.width, img.height, sx, sy, img.width * r, img.height * r);
+
+      // Vignette + darken for readability
+      const grad = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, canvas.height * 0.2,
+        canvas.width / 2, canvas.height / 2, canvas.height * 0.9
+      );
+      grad.addColorStop(0, 'rgba(0,0,0,0.25)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.6)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Section animation with CSS classes for smoother transitions
+    const TOTAL_SECTIONS = 11;
+    function animateSections(progress) {
+      // Hide scroll indicator after first scroll
+      if (progress > 0.01) {
+        scrollIndicator.style.opacity = '0';
+        scrollIndicator.style.transition = 'opacity 0.5s';
+      }
+
+      // Show nav after scrolling past hero
+      if (progress > 0.04) {
+        nav.classList.add('visible');
+      } else {
+        nav.classList.remove('visible');
+      }
+
+      // Progress bar
+      progressBar.style.width = (progress * 100) + '%';
+
+      document.querySelectorAll('.animate-in').forEach((el) => {
+        const idx = parseInt(el.dataset.section);
+        const sectionSize = 1 / TOTAL_SECTIONS;
+        const base = idx * sectionSize;
+
+        const fadeIn = base;
+        const fadeInEnd = base + sectionSize * 0.2;
+        const fadeOutStart = base + sectionSize * 0.7;
+        const fadeOutEnd = base + sectionSize * 0.9;
+
+        if (progress >= fadeIn && progress <= fadeOutEnd) {
+          if (progress <= fadeInEnd) {
+            el.classList.remove('out');
+            el.classList.add('visible');
+          } else if (progress >= fadeOutStart) {
+            el.classList.remove('visible');
+            el.classList.add('out');
+          } else {
+            el.classList.add('visible');
+            el.classList.remove('out');
+          }
+        } else {
+          el.classList.remove('visible', 'out');
+        }
+      });
+    }
+
+    // Hero parallax — fade out hero content on scroll
+    function animateHero(progress) {
+      const hero = document.getElementById('heroSection');
+      if (!hero) return;
+      const heroInner = hero.querySelector('.inner');
+      const fade = Math.max(0, 1 - progress * 18);
+      const blur = Math.min(12, progress * 200);
+      const scale = 1 + progress * 3;
+      heroInner.style.opacity = fade;
+      heroInner.style.transform = `translateY(${-progress * 800}px) scale(${scale})`;
+      heroInner.style.filter = `blur(${blur}px)`;
+    }
+
+    preload().then(() => {
+      loader.classList.add('hidden');
+      resize();
+      window.addEventListener('resize', resize);
+
+      gsap.to(frameObj, {
+        frame: frameCount - 1,
+        snap: 'frame',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: container,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          onUpdate: (self) => {
+            render(Math.round(frameObj.frame));
+            animateSections(self.progress);
+            animateHero(self.progress);
+          },
+        },
+      });
+    });
+  </script>
+</body>
+</html>
