@@ -3,355 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scroll Animation Prototype</title>
+  <title>Scroll Animation Prototypes</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       background: #000;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    /* Hero section */
-    .hero {
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      position: relative;
-      z-index: 2;
+      gap: 3rem;
+      padding: 2rem;
     }
 
-    .hero h1 {
-      font-size: clamp(3rem, 8vw, 6rem);
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      margin-bottom: 0.5rem;
-    }
-
-    .hero p {
-      font-size: clamp(1.2rem, 3vw, 1.8rem);
-      color: #999;
-      font-weight: 300;
-    }
-
-    /* Canvas scroll section */
-    .scroll-sequence {
-      height: 500vh;
-      position: relative;
-    }
-
-    .scroll-sequence canvas {
-      position: sticky;
-      top: 0;
-      width: 100%;
-      height: 100vh;
-      object-fit: contain;
-    }
-
-    /* Overlay text sections */
-    .overlay-text {
-      position: absolute;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       text-align: center;
-      pointer-events: none;
-      z-index: 2;
     }
 
-    .overlay-text h2 {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 600;
-      max-width: 600px;
-      opacity: 0;
-      transform: translateY(40px);
-      transition: none;
+    p.subtitle {
+      color: #666;
+      font-size: 1.1rem;
+      margin-top: -1.5rem;
     }
 
-    .overlay-text p {
-      font-size: clamp(1rem, 2.5vw, 1.4rem);
-      color: #999;
-      max-width: 500px;
-      margin-top: 1rem;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: none;
-    }
-
-    /* Feature cards after animation */
-    .features {
-      padding: 10vh 5vw;
+    .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
+      max-width: 800px;
+      width: 100%;
     }
 
-    .feature-card {
-      background: #111;
+    a.card {
+      display: block;
+      background: linear-gradient(145deg, #111 0%, #0a0a0a 100%);
+      border: 1px solid #222;
       border-radius: 20px;
       padding: 3rem 2rem;
-      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      transition: border-color 0.3s, transform 0.3s;
     }
 
-    .feature-card h3 {
+    a.card:hover {
+      border-color: #555;
+      transform: translateY(-4px);
+    }
+
+    a.card h2 {
       font-size: 1.5rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
     }
 
-    .feature-card p {
+    a.card .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #000;
+      background: #fff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    a.card p {
       color: #888;
       line-height: 1.6;
+      font-size: 0.95rem;
     }
 
-    /* Footer */
-    .footer {
-      text-align: center;
-      padding: 5rem 2rem;
-      color: #555;
-      font-size: 0.9rem;
-    }
-
-    /* Loading screen */
-    .loader {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      transition: opacity 0.5s;
-    }
-
-    .loader.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .loader-bar {
-      width: 200px;
-      height: 3px;
-      background: #333;
-      border-radius: 3px;
-      overflow: hidden;
-      margin-top: 1rem;
-    }
-
-    .loader-bar-fill {
-      height: 100%;
-      background: #fff;
-      width: 0%;
-      transition: width 0.1s;
-    }
-
-    .loader p {
-      color: #888;
-      font-size: 0.9rem;
+    footer {
+      color: #333;
+      font-size: 0.8rem;
+      margin-top: 2rem;
     }
   </style>
 </head>
 <body>
 
-  <!-- Loading screen -->
-  <div class="loader" id="loader">
-    <p>Cargando frames...</p>
-    <div class="loader-bar">
-      <div class="loader-bar-fill" id="loaderFill"></div>
-    </div>
+  <h1>Scroll Animation Prototypes</h1>
+  <p class="subtitle">Prototipos de animacion scroll-driven estilo Apple</p>
+
+  <div class="cards">
+    <a class="card" href="/airpods.html">
+      <span class="tag">Image Sequence</span>
+      <h2>AirPods Pro</h2>
+      <p>147 frames desde el CDN de Apple renderizados en canvas con GSAP ScrollTrigger. El approach clasico de secuencia de imagenes.</p>
+    </a>
+
+    <a class="card" href="/macbook.html">
+      <span class="tag">Three.js 3D</span>
+      <h2>MacBook Pro</h2>
+      <p>Modelo 3D construido con Three.js que se abre, rota y orbita controlado por scroll. Sin imagenes externas.</p>
+    </a>
   </div>
 
-  <!-- Hero -->
-  <section class="hero">
-    <h1>AirPods Pro</h1>
-    <p>Scroll para ver la magia</p>
-  </section>
+  <footer>github.com/MartinSC9/scroll-animation-prototype</footer>
 
-  <!-- Scroll animation -->
-  <section class="scroll-sequence" id="scrollSequence">
-    <canvas id="canvas"></canvas>
-
-    <!-- Overlay texts that appear at different scroll points -->
-    <div class="overlay-text" style="top: 15%;">
-      <div>
-        <h2 id="text1h">Cancelacion Activa de Ruido</h2>
-        <p id="text1p">Una experiencia inmersiva que bloquea el ruido exterior.</p>
-      </div>
-    </div>
-
-    <div class="overlay-text" style="top: 45%;">
-      <div>
-        <h2 id="text2h">Ajuste personalizado</h2>
-        <p id="text2p">Tres tamanos de puntas de silicona suave para un sellado perfecto.</p>
-      </div>
-    </div>
-
-    <div class="overlay-text" style="top: 75%;">
-      <div>
-        <h2 id="text3h">Audio Espacial</h2>
-        <p id="text3p">Sonido envolvente que te sigue a donde vayas.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section class="features">
-    <div class="feature-card">
-      <h3>Chip H2</h3>
-      <p>El chip disenado por Apple que impulsa una cancelacion de ruido 2x mejor.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Modo Transparencia</h3>
-      <p>Escucha el mundo exterior cuando lo necesites, sin quitarte los auriculares.</p>
-    </div>
-    <div class="feature-card">
-      <h3>Hasta 6 horas</h3>
-      <p>De reproduccion con una sola carga. 30 horas con el estuche.</p>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <p>Prototipo de scroll animation &mdash; Solo para demostrar el efecto</p>
-  </footer>
-
-  <!-- GSAP + ScrollTrigger -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
-
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
-    const scrollSequence = document.getElementById("scrollSequence");
-    const loader = document.getElementById("loader");
-    const loaderFill = document.getElementById("loaderFill");
-
-    // Apple AirPods Pro frames (from their CDN, used in the classic CSS-Tricks tutorial)
-    const frameCount = 147;
-    const currentFrame = (index) =>
-      `https://www.apple.com/105/media/us/airpods-pro/2019/1299e2f5_9206_4470_b28e_08307a42f19b/anim/sequence/large/01-hero-lightpass/${String(index + 1).padStart(4, "0")}.jpg`;
-
-    const images = [];
-    let loadedCount = 0;
-    const frameObj = { frame: 0 };
-
-    // Preload all images
-    function preloadImages() {
-      return new Promise((resolve) => {
-        for (let i = 0; i < frameCount; i++) {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            loadedCount++;
-            const pct = Math.round((loadedCount / frameCount) * 100);
-            loaderFill.style.width = pct + "%";
-            if (loadedCount === frameCount) resolve();
-          };
-          img.onerror = () => {
-            loadedCount++;
-            if (loadedCount === frameCount) resolve();
-          };
-          img.src = currentFrame(i);
-          images[i] = img;
-        }
-      });
-    }
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      renderFrame(Math.round(frameObj.frame));
-    }
-
-    function renderFrame(index) {
-      const img = images[index];
-      if (!img || !img.complete) return;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw image covering canvas (like object-fit: cover)
-      const hRatio = canvas.width / img.width;
-      const vRatio = canvas.height / img.height;
-      const ratio = Math.max(hRatio, vRatio);
-      const shiftX = (canvas.width - img.width * ratio) / 2;
-      const shiftY = (canvas.height - img.height * ratio) / 2;
-
-      ctx.drawImage(img, 0, 0, img.width, img.height,
-        shiftX, shiftY, img.width * ratio, img.height * ratio);
-    }
-
-    // Animate overlay texts based on scroll progress
-    function animateTexts(progress) {
-      // Text 1: visible 10%-25%
-      animateText("text1h", "text1p", progress, 0.10, 0.18, 0.22, 0.28);
-      // Text 2: visible 38%-55%
-      animateText("text2h", "text2p", progress, 0.38, 0.45, 0.50, 0.58);
-      // Text 3: visible 65%-80%
-      animateText("text3h", "text3p", progress, 0.65, 0.72, 0.76, 0.83);
-    }
-
-    function animateText(hId, pId, progress, fadeInStart, fadeInEnd, fadeOutStart, fadeOutEnd) {
-      const h = document.getElementById(hId);
-      const p = document.getElementById(pId);
-
-      let opacity = 0;
-      let yOffset = 40;
-
-      if (progress >= fadeInStart && progress <= fadeInEnd) {
-        const t = (progress - fadeInStart) / (fadeInEnd - fadeInStart);
-        opacity = t;
-        yOffset = 40 * (1 - t);
-      } else if (progress > fadeInEnd && progress < fadeOutStart) {
-        opacity = 1;
-        yOffset = 0;
-      } else if (progress >= fadeOutStart && progress <= fadeOutEnd) {
-        const t = (progress - fadeOutStart) / (fadeOutEnd - fadeOutStart);
-        opacity = 1 - t;
-        yOffset = -30 * t;
-      }
-
-      h.style.opacity = opacity;
-      h.style.transform = `translateY(${yOffset}px)`;
-      p.style.opacity = opacity * 0.8;
-      p.style.transform = `translateY(${yOffset * 0.5}px)`;
-    }
-
-    // Init
-    preloadImages().then(() => {
-      loader.classList.add("hidden");
-
-      resizeCanvas();
-      window.addEventListener("resize", resizeCanvas);
-
-      // GSAP scroll animation
-      gsap.to(frameObj, {
-        frame: frameCount - 1,
-        snap: "frame",
-        ease: "none",
-        scrollTrigger: {
-          trigger: scrollSequence,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.5,
-          onUpdate: (self) => {
-            renderFrame(Math.round(frameObj.frame));
-            animateTexts(self.progress);
-          }
-        }
-      });
-    });
-  </script>
 </body>
 </html>
